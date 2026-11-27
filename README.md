@@ -337,6 +337,8 @@ Once connected, Codex, opencode, or another MCP client can interact with Sketchu
 * `list_sketchup_instances` - Concurrently check registered or explicitly supplied listeners without scanning arbitrary ports or starting SketchUp
 * `get_modal_state` - Inspect whether the target SketchUp process has a modal window
 * `close_modal` - Close a detected modal window owned by the target SketchUp process
+* `open_model(path, port=None)` - Open a `.skp` file on the SketchUp host
+* `close_model(port=None)` - Close the active model. On Windows, this creates a new model
 * `create_component` - Create a new component with specified parameters
 * `delete_component` - Remove a component from the scene
 * `transform_component` - Move, rotate, or scale a component
@@ -347,6 +349,8 @@ Once connected, Codex, opencode, or another MCP client can interact with Sketchu
 * `create_dovetail` - Create a dovetail joint between two boards
 * `create_finger_joint` - Create a finger joint between two boards
 * `eval_ruby` - Execute arbitrary Ruby code in SketchUp for advanced operations
+
+Before opening or closing a model, these tools save the active model under a unique directory in SketchUp's temporary directory. This preserves edits for recovery and avoids the native save prompt. The result includes `backup_path` and the new active `model_path`. The original file stays intact. If the recovery save fails, the operation stops. If the switch fails after saving, the error includes the recovery path and the active model may now point to that file.
 
 ### Example Commands
 

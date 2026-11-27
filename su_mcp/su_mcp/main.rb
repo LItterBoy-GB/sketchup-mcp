@@ -854,6 +854,10 @@ module SU_MCP
           { success: true, result: "pong" }
         when "get_instance_info"
           get_instance_info
+        when "open_model"
+          open_model(args)
+        when "close_model"
+          close_model
         when "create_component"
           create_component(args)
         when "delete_component"
@@ -937,6 +941,52 @@ module SU_MCP
         log "Sending error response: #{response.inspect}"
         response
       end
+    end
+
+    def open_model(params)
+      path = params && params['path']
+      unless path.is_a?(String) && !path.strip.empty? && File.extname(path).casecmp?('.skp')
+        raise ArgumentError, 'path must name a .skp file on the SketchUp host'
+      end
+
+      path = File.expand_path(path)
+      raise ArgumentError, "Model file is missing or unreadable: #{path}" unless File.file?(path) && File.readable?(path)
+
+      change_model do
+        raise IOError, "SketchUp could not open model: #{path}" unless Sketchup.open_file(path)
+      end
+    end
+
+    def close_model
+      change_model do |model|
+        raise ArgumentError, 'No active model to close' unless model
+
+        closing_path = model.path
+        model.close(true)
+        # SketchUp can reuse the Ruby Model wrapper when Windows creates a new document.
+        raise IOError, 'SketchUp did not close the active model' if Sketchup.active_model&.path == closing_path
+      end
+    end
+
+    def change_model
+      model = Sketchup.active_model
+      if model
+        original_path = model.path
+        filename = original_path.empty? ? 'Untitled.skp' : File.basename(original_path)
+        path = File.join(Dir.mktmpdir('sketchup-mcp-model-'), filename)
+        raise IOError, "Could not save the active model to #{path}" unless model.save(path)
+
+        backup_path = path
+        raise IOError, 'The active model still has unsaved changes after saving' if model.modified?
+      end
+
+      yield model
+      value = { model_path: Sketchup.active_model&.path, backup_path: backup_path }
+      { success: true, result: JSON.generate(value), value: value }
+    rescue StandardError => e
+      raise unless backup_path
+
+      raise e, "#{e.message} (recovery model: #{backup_path})", e.backtrace
     end
 
     def create_component(params)

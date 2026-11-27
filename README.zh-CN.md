@@ -247,6 +247,8 @@ sketchup-mcp-cli --port 9877 --start-sketchup-if-needed --sketchup-exe "C:\Progr
 * `list_sketchup_instances` - 并行检查已注册或显式传入的 listener，不会盲扫任意端口或自动启动 SketchUp。
 * `get_modal_state` - 检查目标 SketchUp 进程是否存在模态窗口。
 * `close_modal` - 关闭目标 SketchUp 进程下检测到的模态窗口。
+* `open_model(path, port=None)` - 打开 SketchUp 所在主机上的 `.skp` 文件。
+* `close_model(port=None)` - 关闭当前模型。Windows 下会新建一个模型。
 * `create_component` - 按指定参数创建新组件。
 * `delete_component` - 从场景中删除组件。
 * `transform_component` - 移动、旋转或缩放组件。
@@ -257,6 +259,8 @@ sketchup-mcp-cli --port 9877 --start-sketchup-if-needed --sketchup-exe "C:\Progr
 * `create_dovetail` - 在两块板件之间创建燕尾榫连接。
 * `create_finger_joint` - 在两块板件之间创建指接连接。
 * `eval_ruby` - 在 SketchUp 中执行任意 Ruby 代码，用于高级操作。
+
+打开或关闭模型前，工具会将当前模型另存到 SketchUp 临时目录中的独立子目录，保留编辑内容并避免原生保存提示。结果包含恢复文件 `backup_path` 和操作后当前模型的 `model_path`。原文件保留。另存失败时操作会中止。若另存成功后切换失败，错误信息会带上恢复路径，当前模型可能已关联到该恢复文件。
 
 ### 示例命令
 

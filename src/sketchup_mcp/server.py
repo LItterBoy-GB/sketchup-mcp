@@ -1108,6 +1108,26 @@ async def get_selection(ctx: Context, port: int | None = None) -> CallToolResult
         return _tool_error(e, port, ctx=ctx)
 
 @mcp.tool()
+async def open_model(ctx: Context, path: str, port: int | None = None) -> CallToolResult:
+    """Open a .skp file on the SketchUp host after saving the active model to a temporary recovery file."""
+    try:
+        result, target = await _send_ruby_tool_for_context(ctx, "open_model", {"path": path}, _request_id(ctx), port=port)
+        return _ruby_result(result, target)
+    except Exception as e:
+        return _tool_error(e, port, ctx=ctx)
+
+
+@mcp.tool()
+async def close_model(ctx: Context, port: int | None = None) -> CallToolResult:
+    """Close the active model after saving it to a temporary recovery file. On Windows, this creates a new model."""
+    try:
+        result, target = await _send_ruby_tool_for_context(ctx, "close_model", {}, _request_id(ctx), port=port)
+        return _ruby_result(result, target)
+    except Exception as e:
+        return _tool_error(e, port, ctx=ctx)
+
+
+@mcp.tool()
 async def set_material(
     ctx: Context,
     id: str,
